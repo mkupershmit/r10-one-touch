@@ -337,7 +337,7 @@ body.simple .chips .chip{padding:8px 12px}
     <fieldset id="fsNota">
       <legend><b>1</b> Nota</legend>
       <div class="radar" id="radar" hidden>
-        <div class="radar-h"><b>Últimas notas</b><label class="check sound" for="sonido"><input type="checkbox" id="sonido"> Aviso con sonido</label><button class="btn ghost small" type="button" id="radarUpd">Actualizar</button></div><p class="hint" id="radarUpdInfo" role="status" hidden></p>
+        <div class="radar-h"><b>Últimas notas</b><label class="check sound" for="sonido"><input type="checkbox" id="sonido"> Aviso con sonido</label><button class="btn ghost small" type="button" id="radarUpd">Buscar noticias</button></div><p class="hint" id="radarUpdInfo" role="status" hidden></p>
         <div class="rfilt" id="rfilt" role="group" aria-label="Filtrar por origen">
           <button type="button" data-f="todo" aria-pressed="true">Todo</button>
           <button type="button" data-f="web" aria-pressed="false">Web</button>
@@ -1322,7 +1322,7 @@ function renderList(d){const vis=seen(),L=$("radarList");L.innerHTML="";
       const ti=document.createElement("span");ti.textContent=n.title;b.append(m,ti);b.onclick=()=>loadNota(n)}
     else{const t=r.t;m.append(viaTag("google"),document.createTextNode(` Google · ${ago(t.time)}`));const ti=document.createElement("span");ti.textContent=t.title+" ";const tr=document.createElement("span");tr.className="tr";tr.textContent=`· ${t.traffic} búsquedas`;ti.appendChild(tr);b.append(m,ti);b.onclick=()=>loadTrend(t)}
     L.appendChild(b)});
-  $("radarInfo").textContent=`${(d.notas||[]).filter(n=>vigente(n.time,n.importante)).length} notas de las últimas 8 horas (o importantes) con titulares propuestos y ${(d.tendencias||[]).length} tendencias · se actualiza al tocar “Actualizar” (último: ${ago(d.updated)})`;
+  $("radarInfo").textContent=`${(d.notas||[]).filter(n=>vigente(n.time,n.importante)).length} notas de las últimas 8 horas (o importantes) con titulares propuestos y ${(d.tendencias||[]).length} tendencias · se actualiza al tocar “Buscar noticias” (último: ${ago(d.updated)})`;
 }
 function renderRadar(d){const vis=seen(),t=$("tkTrack");t.innerHTML="";
   const items=[...d.ticker].filter(it=>{const n=findNota(it.url);return vigente(it.time,(n&&n.importante)||it.importante)}).sort((a,b)=>new Date(b.time)-new Date(a.time)).slice(0,20);
@@ -1338,7 +1338,7 @@ async function pollRadar(){try{const r=await fetch("api/radar?m="+Math.floor(Dat
     const prev=RADAR?new Set(RADAR.ticker.map(x=>x.url)):null;RADAR=d;renderRadar(d);showWx(d);
     if(prev){const nuevas=d.ticker.filter(x=>!prev.has(x.url)).length;if(nuevas){$("toast").textContent=`${nuevas} noticia(s) nueva(s) en el zócalo.`;const tk=$("ticker");tk.classList.remove("flash");void tk.offsetWidth;tk.classList.add("flash");if($("sonido").checked)beep()}}return true}catch(e){return false}}
 // El radar solo se actualiza cuando el redactor toca "Actualizar" (no hay actualización automática).
-$("radar").hidden=false;{const p=document.createElement("p");p.className="empty";p.textContent="Tocá “Actualizar” para traer las últimas noticias de los portales.";$("radarList").appendChild(p)}
+$("radar").hidden=false;{const p=document.createElement("p");p.className="empty";p.textContent="Tocá “Buscar noticias” para traer las últimas noticias de los portales.";$("radarList").appendChild(p)}
 $("radarUpd").onclick=async()=>{const b=$("radarUpd"),inf=$("radarUpdInfo");b.disabled=true;inf.hidden=false;inf.textContent="Buscando las últimas noticias…";const ok=await pollRadar();b.disabled=false;inf.textContent=ok?"Radar al día: "+ago(RADAR.updated)+".":"No se pudo actualizar. Probá de nuevo en un minuto.";setTimeout(()=>{inf.hidden=true},6000)};
 // Hora de Buenos Aires y clima (SMN, se actualiza con el radar)
 function tickClock(){try{$("clock").textContent=new Intl.DateTimeFormat("es-AR",{timeZone:"America/Argentina/Buenos_Aires",hour:"2-digit",minute:"2-digit",hour12:false}).format(new Date())+" hs"}catch(e){}}

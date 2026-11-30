@@ -1,4 +1,25 @@
-<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}/* Entrada suave al abrir la app: encabezado, zócalo, pasos y vista previa aparecen escalonados */
+@media (prefers-reduced-motion:no-preference){
+.intro header{animation:apDown .6s cubic-bezier(.2,.8,.2,1) both}
+.ticker{animation:apWipe .7s ease-out .15s both}
+.intro .panel{animation:apFade .5s ease-out .2s both}
+.intro #form>fieldset{animation:apUp .6s cubic-bezier(.2,.8,.2,1) both}
+.intro #form>fieldset:nth-of-type(1){animation-delay:.3s}
+.intro #form>fieldset:nth-of-type(2){animation-delay:.4s}
+.intro #form>fieldset:nth-of-type(3){animation-delay:.5s}
+.intro #form>fieldset:nth-of-type(4){animation-delay:.6s}
+.intro #form>fieldset:nth-of-type(5){animation-delay:.7s}
+.intro #form>fieldset:nth-of-type(n+6){animation-delay:.8s}
+.intro .stage{animation:apPop .7s cubic-bezier(.2,.8,.2,1) .45s both}
+.intro .foot{animation:apFade .8s ease-out .9s both}
+}
+@keyframes apDown{from{transform:translateY(-24px);opacity:0}to{transform:none;opacity:1}}
+@keyframes apUp{from{transform:translateY(24px);opacity:0}to{transform:none;opacity:1}}
+@keyframes apFade{from{opacity:0}to{opacity:1}}
+@keyframes apPop{from{transform:translateY(16px) scale(.97);opacity:0}to{transform:none;opacity:1}}
+@keyframes apWipe{from{clip-path:inset(0 100% 0 0)}to{clip-path:inset(0)}}
+</style></head><body>
+<script>document.documentElement.classList.add("intro");setTimeout(function(){document.documentElement.classList.remove("intro")},2500)</script>
 <title>R10 One Touch</title>
 <link rel="icon" href="/favicon.ico?v=2" sizes="32x32"><link rel="icon" href="/icon.svg?v=2" type="image/svg+xml"><link rel="apple-touch-icon" href="/apple-touch-icon.png"><link rel="manifest" href="/manifest.webmanifest"><meta name="theme-color" content="#1c3c6c"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="One Touch">
 <link rel="preconnect" href="https://fonts.googleapis.com">

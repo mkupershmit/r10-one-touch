@@ -728,6 +728,11 @@ function reelText(ctx,c,text,upper,line){const top=RL.vb+46+(st.sec==="Sin secci
   const B=line?fitText(ctx,line,{max:38,min:30,maxW:upper?700:RL.mw,maxLines:4,maxH:190,upper:true,weight:800,track:0,lead:1.04}):null;
   const F=fitText(ctx,text,{max:88,min:upper?58:56,maxW:RL.mw,maxLines:4,maxH:RL.end-top-(B?B.h+(upper?26:60):0),upper,lead:upper?1.0:1.06});
   const end=drawText(ctx,F,RL.mx,top,c.txt,pickA(c.txt,c.panel));if(B)drawText(ctx,B,RL.mx,end+(upper?26:Math.round(F.size*.3+26)),c.txt,c.txt)}
+// YouTube: el texto de portada va en mayúsculas y con 5 palabras como máximo (si sobra, se sacan artículos y conectores)
+function ytCover(t){const ws=(t||"").trim().split(/\s+/).filter(Boolean);if(ws.length<=5)return t;
+  const stop=/^(el|la|los|las|un|una|unos|unas|de|del|en|y|e|a|al|con|su|sus|que|por|para|lo|se|le|les|hoy|tras|sobre|ante|este|esta|ya|muy|más|o)$/i;
+  let k=ws.filter(w=>!stop.test(w.replace(/[*.,;:!?¡¿“”"]/g,"")));if(k.length<2)k=ws;k=k.slice(0,5);
+  let r=k.join(" ").replace(/[,;:.]$/,"");if((r.match(/\*/g)||[]).length%2)r+="*";return r}
 const YM=56; // margen YouTube
 const logoOn=bg=>bg===P.off?"color":"white";
 TPL.push(
@@ -748,13 +753,13 @@ TPL.push(
    setFont(ctx,800,40,0);ctx.fillStyle=P.off;ctx.shadowColor="rgba(28,60,108,.6)";ctx.shadowBlur=14;ctx.fillText("@radio10",M,H*.5);ctx.shadowBlur=0}},
 
  {id:"yfoto",name:"YouTube foto",foto:true,f:["yt"],draw(ctx,W,H,L,main){
-   const c=RP(),F=fitText(ctx,$("titular").value,{max:92,maxH:H*.5,maxW:W*.6,maxLines:3,min:50,lead:1.2});
+   const c=RP(),F=fitText(ctx,ytCover($("titular").value),{max:92,maxH:H*.5,maxW:W*.6,maxLines:3,min:50,lead:1.2});
    photo(ctx,0,0,W,H,"color",main);if($("oscurecer").checked){shade(ctx,0,H*.35,H,W,0,.6);shade(ctx,0,0,150,W,.35,0)}
    logoAt(ctx,"white",W-YM-170,40,170);
    const top=boxText(ctx,F,YM+F.size*.22,H-YM,c.panel,c.txt,pickA(c.txt,c.panel));secPill(ctx,YM,top-28*1.5-18,null,c.panel,1.5)}},
  {id:"ydiv",name:"YouTube dividida",foto:true,f:["yt"],draw(ctx,W,H,L,main){
    const pw=Math.round(W*.64),c=RP();
-   const F=fitText(ctx,$("titular").value,{max:96,maxH:H-YM*2-28*1.5-110,maxW:pw-YM*2,maxLines:4,min:46});
+   const F=fitText(ctx,ytCover($("titular").value),{max:96,maxH:H-YM*2-28*1.5-110,maxW:pw-YM*2,maxLines:4,min:46});
    ctx.fillStyle=c.panel;ctx.fillRect(0,0,W,H);photo(ctx,pw,0,W-pw,H,"color",main);
    secPill(ctx,YM,YM,null,c.panel,1.5);logoAt(ctx,logoOn(c.panel),pw-YM-150,YM-4,150);
    drawText(ctx,F,YM,H-YM-F.h,c.txt,pickA(c.txt,c.panel))}},
@@ -766,11 +771,11 @@ TPL.push(
    const end=drawText(ctx,F,YM,H-YM-auH-F.h,c.txt,pickA(c.txt,c.panel));
    if(A)drawText(ctx,A,YM,end+Math.round(F.size*.3+26),c.txt,c.txt)}},
  {id:"ycolor",name:"YouTube sin foto",f:["yt"],draw(ctx,W,H,L,main){
-   const c=RP();const F=fitText(ctx,$("titular").value,{max:130,maxH:H-YM*2-28*1.5-80,maxW:W-YM*2-60,maxLines:4,min:56,lead:.98});
+   const c=RP();const F=fitText(ctx,ytCover($("titular").value),{max:130,maxH:H-YM*2-28*1.5-80,maxW:W-YM*2-220,maxLines:4,min:56,lead:.98});
    ctx.fillStyle=c.panel;ctx.fillRect(0,0,W,H);secPill(ctx,YM,YM,null,c.panel,1.5);logoAt(ctx,logoOn(c.panel),W-YM-170,YM-4,170);
    drawText(ctx,F,YM,H-YM-F.h,c.txt,pickA(c.txt,c.panel))}},
  {id:"yultimo",name:"YouTube último momento",foto:true,f:["yt"],draw(ctx,W,H,L,main){
-   const band=92;const F=fitText(ctx,$("titular").value,{max:88,maxH:H*.42,maxW:W*.62,maxLines:3,min:46,lead:1.2});
+   const band=92;const F=fitText(ctx,ytCover($("titular").value),{max:88,maxH:H*.42,maxW:W*.62,maxLines:3,min:46,lead:1.2});
    photo(ctx,0,band,W,H-band,"color",main);ctx.fillStyle=P.pink;ctx.fillRect(0,0,W,band);
    logoAt(ctx,"white",YM,(band-150*45/128)/2,150);ctx.fillStyle=P.off;ctx.fillRect(YM+150+24,band/2-26,4,52);
    setFont(ctx,900,40,.02);ctx.fillStyle=P.off;ctx.textBaseline="middle";ctx.fillText("ÚLTIMO MOMENTO",YM+150+52,band/2+2);ctx.textBaseline="alphabetic";if(hasLS)ctx.letterSpacing="0px";
@@ -880,7 +885,7 @@ TPL.push(
    espSeal(ctx,mx,vb+46,32/28);const end=drawTextBox(ctx,F,mx,top,P.navy,P.navy,P.off);if(B)drawText(ctx,B,mx,end+34,P.navy,P.navy)}},
  {id:"espyt",name:"Especial YouTube dividida",foto:true,esp:true,nosec:true,f:["yt"],draw(ctx,W,H,L,main){
    const pw=Math.round(W*.64);ctx.fillStyle=espGrad(ctx,0,0,pw*.6,H);ctx.fillRect(0,0,W,H);photo(ctx,pw,0,W-pw,H,"color",main);
-   const F=fitText(ctx,$("titular").value,{max:96,maxH:H-YM*2-28*1.5-120,maxW:pw-YM*2,maxLines:4,min:46});
+   const F=fitText(ctx,ytCover($("titular").value),{max:96,maxH:H-YM*2-28*1.5-120,maxW:pw-YM*2,maxLines:4,min:46});
    pillC(ctx,YM,YM,espName(),P.navy,P.off,1.5);espLockup(ctx,pw-YM,H-YM+4,1);
    drawTextBox(ctx,F,YM,H-YM-80-F.h,P.navy,P.navy,P.off)}}
 );
@@ -926,7 +931,7 @@ TPL.push(
  {id:"espcuadro",name:"Especial cuadro de video",foto:true,esp:true,nosec:true,notext:true,f:["reel"],draw(ctx,W,H,L,main){
    photo(ctx,0,0,W,H,"color",main);shade(ctx,0,0,460,W,.5,0);const lw=espLockupW(1.3);espLockupL(ctx,(W+lw)/2,330,1.3)}},
  {id:"espytfoto",name:"Especial YouTube foto",foto:true,esp:true,nosec:true,f:["yt"],draw(ctx,W,H,L,main){
-   const F=fitText(ctx,$("titular").value,{max:92,maxH:H*.46,maxW:W*.64,maxLines:3,min:48});
+   const F=fitText(ctx,ytCover($("titular").value),{max:92,maxH:H*.46,maxW:W*.64,maxLines:3,min:48});
    photo(ctx,0,0,W,H,"color",main);espOver(ctx,W,H*.18,H);shade(ctx,0,0,150,W,.35,0);
    pillC(ctx,YM,YM,espName(),P.off,P.navy,1.5);espLockupL(ctx,W-YM,YM+48,1);drawTextBox(ctx,F,YM,H-YM-F.h,P.off,P.navy,P.off)}},
  {id:"espytfrase",name:"Especial YouTube frase",foto:true,esp:true,nosec:true,q:true,f:["yt"],draw(ctx,W,H,L,main){
@@ -936,7 +941,7 @@ TPL.push(
    pillC(ctx,YM,YM,espName(),P.navy,P.off,1.5);const end=drawTextBox(ctx,F,YM,H-YM-80-auH-F.h,P.navy,P.navy,P.off);
    if(A)drawText(ctx,A,YM,end+Math.round(F.size*.3+26),P.navy,P.navy);espLockup(ctx,pw-YM,H-YM+4,1)}},
  {id:"espytcolor",name:"Especial YouTube sin foto",esp:true,nosec:true,f:["yt"],draw(ctx,W,H,L,main){
-   ctx.fillStyle=espGrad(ctx,0,0,W*.7,H);ctx.fillRect(0,0,W,H);const F=fitText(ctx,$("titular").value,{max:130,maxH:H-YM*2-28*1.5-130,maxW:W-YM*2-60,maxLines:4,min:56,lead:.98});
+   ctx.fillStyle=espGrad(ctx,0,0,W*.7,H);ctx.fillRect(0,0,W,H);const F=fitText(ctx,ytCover($("titular").value),{max:130,maxH:H-YM*2-28*1.5-130,maxW:W-YM*2-220,maxLines:4,min:56,lead:.98});
    pillC(ctx,YM,YM,espName(),P.navy,P.off,1.5);espLockup(ctx,W-YM,YM+48,1.1);drawTextBox(ctx,F,YM,H-YM-F.h,P.navy,P.navy,P.off)}}
 );
 
@@ -976,7 +981,7 @@ function fmt(f){if(typeof vBusy!=="undefined"&&vBusy)return;if(!FMT[f])f="post";
   document.querySelectorAll(".chip[data-cover]").forEach(b=>b.hidden=!secOk(b.dataset.s));if(!secOk(st.sec)){st.sec="Deporte";document.querySelectorAll(".chip").forEach(c=>c.setAttribute("aria-pressed",c.dataset.s===st.sec))}
   const Z=FMT[f];cv.width=Z.w;cv.height=Z.h;cv.classList.toggle("story",Z.h>Z.w*1.5);cv.classList.toggle("yt",f==="yt"||f==="tw");$("tpls").classList.toggle("wide",f==="yt"||f==="tw");
   document.querySelectorAll(".tpl").forEach(b=>b.hidden=!okIn(b.dataset.t));
-  $("fmtHint").textContent={reel:"Reel con el diseño del editable “9:16 Noticias Reel”. Para video, subilo en el paso 4 y exportalo con la marca.",yt:"Miniatura de YouTube 1280×720. Abajo a la derecha YouTube pone la duración: no va texto ahí. Texto de portada: en mayúsculas y hasta 5 palabras.",tw:"Textuales para X (1920×1080). En “Quién lo dijo” poné nombre, coma y cargo: Joana Enrique, cartonera de Luján.",story:"",post:""}[f];
+  $("fmtHint").textContent={reel:"Reel con el diseño del editable “9:16 Noticias Reel”. Para video, subilo en el paso 4 y exportalo con la marca.",yt:"",tw:"Textuales para X (1920×1080). En “Quién lo dijo” poné nombre, coma y cargo: Joana Enrique, cartonera de Luján.",story:"",post:""}[f];
   try{localStorage.setItem("r10-fmt",f)}catch(e){}
   st.ox=0;st.oy=0;setTpl(okIn(st.tpl)?st.tpl:(lastTpl[f]&&okIn(lastTpl[f])?lastTpl[f]:""));if(typeof syncVid==="function"){if(f==="reel"&&st.vid&&st.vid.paused&&st.vid._wasPlaying){st.vid._wasPlaying=false;st.vid.play()}syncVid()}}
 Object.keys(FMT).forEach(k=>$("f-"+k).onclick=()=>fmt(k));
@@ -1501,8 +1506,7 @@ Promise.all(['800 70px Montserrat','900 21px Montserrat','600 26px Montserrat'].
 const LIVE="https://www.youtube.com/c/Radio10am/live";
 const TIPOS={noticia:["Noticia","impacto o consecuencia (ej.: CAYÓ EL MINISTRO)"],entrevista:["Entrevista","el concepto de la charla (ej.: EL PLAN CRUEL)"],editorial:["Editorial","el veredicto del conductor (ej.: GESTIÓN FALLIDA)"],debate:["Debate","la tensión del momento (ej.: FUERA DE CONTROL)"],completo:["Programa completo","PROGRAMA COMPLETO"]};
 const box=$("ytBox");if(!box)return;let tipo="noticia",edited=false;
-box.innerHTML='<p class="hint">Reglas del manual de YouTube: la portada provoca y el título explica. Portada en MAYÚSCULAS y hasta 5 palabras; título hasta 60 caracteres, con <b>|</b>; no repetir palabras entre portada y título.</p>'+
- '<div class="seg ytseg" id="ytTipo" role="group" aria-label="Tipo de video">'+Object.entries(TIPOS).map(([k,t])=>'<button type="button" data-k="'+k+'" aria-pressed="'+(k==="noticia")+'">'+t[0]+'</button>').join("")+'</div>'+
+box.innerHTML='<div class="seg ytseg" id="ytTipo" role="group" aria-label="Tipo de video">'+Object.entries(TIPOS).map(([k,t])=>'<button type="button" data-k="'+k+'" aria-pressed="'+(k==="noticia")+'">'+t[0]+'</button>').join("")+'</div>'+
  '<div class="ytrow"><label for="ytProg">Programa <input type="text" id="ytProg" maxlength="40" placeholder="Ej.: Mañana Sylvestre"></label><label for="ytCond">Conductor <input type="text" id="ytCond" maxlength="40" placeholder="Ej.: Gustavo Sylvestre"></label></div>'+
  '<div class="ytchk" id="ytChk"></div>'+
  '<div class="cap"><b>Título para YouTube <span id="ytN"></span></b><textarea id="ytTit" rows="2" maxlength="100"></textarea><div class="ytacts"><button type="button" class="btn ghost small" id="ytRe">Volver a sugerir</button><button type="button" class="btn ghost small" data-copy="ytTit">Copiar título</button></div></div>'+
@@ -1531,14 +1535,13 @@ function desc(){const b=baj(),out=["🔴 Seguí Radio 10 en vivo: "+LIVE];if(b)o
   out.push([...new Set(h)].slice(0,5).join(" "));return out.join("\n\n")}
 function upd(){const yt=st.fmt==="yt";box.hidden=!yt;$("caps").hidden=yt;$("capsHint").hidden=yt;$("capsT").textContent=yt?"Texto para YouTube":"Texto para Instagram";if(!yt)return;
   const T=$("ytTit");if(!edited&&document.activeElement!==T)T.value=sugerir();
-  const tit=T.value.trim(),n=tit.length,pw=words(portada()),pk=new Set(pw.map(norm).filter(w=>w.length>3)),rep=[...new Set(words(tit).filter(w=>pk.has(norm(w))))];
+  const tit=T.value.trim(),n=tit.length,pw=words(ytCover(portada())),pk=new Set(pw.map(norm).filter(w=>w.length>3)),rep=[...new Set(words(tit).filter(w=>pk.has(norm(w))))];
   $("ytN").textContent="("+n+"/60)";$("ytN").className=n>60?"warn":"";
-  const L=[],ok=(c,t)=>L.push('<span class="'+(c?"ok":"warn")+'">'+(c?"✓ ":"⚠ ")+t+"</span>");
-  ok(pw.length&&pw.length<=5,"Portada: "+pw.length+(pw.length===1?" palabra":" palabras")+(pw.length>5?". El manual pide hasta 5.":"."));
-  L.push('<span class="tip">Qué va en la portada: '+TIPOS[tipo][1]+(tipo==="completo"&&portada().toUpperCase()!=="PROGRAMA COMPLETO"?' <button type="button" class="btn ghost small" id="ytPC">Poner PROGRAMA COMPLETO</button>':"")+"</span>");
-  ok(n&&n<=60,n>60?"El título tiene "+n+" caracteres: recortalo a 60.":"Título de "+n+" caracteres.");
-  ok(tit.includes("|"),tit.includes("|")?"Usa la barra | para separar.":"Falta la barra | entre la noticia y el resto.");
-  ok(!rep.length,rep.length?"Repite palabras de la portada: "+rep.join(", ")+".":"No repite palabras de la portada.");
+  const L=[],warn=t=>L.push('<span class="warn">⚠ '+t+"</span>");
+  if(n>60)warn("El título tiene "+n+" caracteres: recortalo a 60.");
+  if(n&&!tit.includes("|"))warn("Falta la barra | en el título.");
+  if(rep.length)warn("El título repite palabras de la portada: "+rep.join(", ")+".");
+  if(tipo==="completo"&&portada().toUpperCase()!=="PROGRAMA COMPLETO")L.push('<span class="tip"><button type="button" class="btn ghost small" id="ytPC">Poner PROGRAMA COMPLETO en la portada</button></span>');
   $("ytChk").innerHTML=L.join("");const pc=$("ytPC");if(pc)pc.onclick=()=>{const f=$("titular");f.value="PROGRAMA COMPLETO";f.dispatchEvent(new Event("input",{bubbles:true}))};
   $("ytDesc").textContent=desc()}
 let tm=0;const later=()=>{clearTimeout(tm);tm=setTimeout(upd,200)};

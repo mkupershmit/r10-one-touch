@@ -728,11 +728,9 @@ function reelText(ctx,c,text,upper,line){const top=RL.vb+46+(st.sec==="Sin secci
   const B=line?fitText(ctx,line,{max:38,min:30,maxW:upper?700:RL.mw,maxLines:4,maxH:190,upper:true,weight:800,track:0,lead:1.04}):null;
   const F=fitText(ctx,text,{max:88,min:upper?58:56,maxW:RL.mw,maxLines:4,maxH:RL.end-top-(B?B.h+(upper?26:60):0),upper,lead:upper?1.0:1.06});
   const end=drawText(ctx,F,RL.mx,top,c.txt,pickA(c.txt,c.panel));if(B)drawText(ctx,B,RL.mx,end+(upper?26:Math.round(F.size*.3+26)),c.txt,c.txt)}
-// YouTube: el texto de portada va en mayúsculas y con 5 palabras como máximo (si sobra, se sacan artículos y conectores)
-function ytCover(t){const ws=(t||"").trim().split(/\s+/).filter(Boolean);if(ws.length<=5)return t;
-  const stop=/^(el|la|los|las|un|una|unos|unas|de|del|en|y|e|a|al|con|su|sus|que|por|para|lo|se|le|les|hoy|tras|sobre|ante|este|esta|ya|muy|más|o)$/i;
-  let k=ws.filter(w=>!stop.test(w.replace(/[*.,;:!?¡¿“”"]/g,"")));if(k.length<2)k=ws;k=k.slice(0,5);
-  let r=k.join(" ").replace(/[,;:.]$/,"");if((r.match(/\*/g)||[]).length%2)r+="*";return r}
+// YouTube: la portada sale en mayúsculas (lo hace el modelo). No se recorta: si pasa de 5 palabras, se avisa.
+function ytCover(t){return t}
+function ytWords(t){return (t||"").replace(/\*/g,"").trim().split(/\s+/).filter(w=>/[0-9A-Za-zÁÉÍÓÚÑáéíóúñü]/.test(w)).length}
 const YM=56; // margen YouTube
 const logoOn=bg=>bg===P.off?"color":"white";
 TPL.push(
@@ -972,6 +970,7 @@ function syncUI(){const t=tplById(st.tpl);
   $("chips").title=URGENT[t.id]?"En "+t.name+" la etiqueta es fija":t.nosec?"Este modelo no lleva sección":"";if(typeof syncDl==="function"){if(t.carr)renderCarr();else syncDl()}if(typeof syncVid==="function")syncVid()}
 function draw(){if(typeof updateCaps==="function")updateCaps();FITREC=[];render(cx,cv.width,cv.height,st.tpl,true);const r=FITREC;FITREC=null;
   $("fitWarn").textContent=r.some(Boolean)?"El texto es muy largo para este modelo: acortalo o probá otro modelo.":"";
+  if(st.fmt==="yt"&&!(tplById(st.tpl)||{}).q&&typeof ytWords==="function"){const n=ytWords($("titular").value);if(n>5)$("fitWarn").textContent="La portada de YouTube tiene "+n+" palabras: lo ideal son 5 como máximo."}
   scheduleThumbs()}
 let thumbT=0;function scheduleThumbs(){clearTimeout(thumbT);thumbT=setTimeout(()=>{TPL.forEach(t=>{if(!okIn(t.id))return;const Z=FMT[tplF(t)[0]],k=216/Z.w,c=thumbCtx[t.id];c.setTransform(k,0,0,k,0,0);render(c,Z.w,Z.h,t.id,false)});renderOptions();if(typeof renderKit==="function")renderKit()},250)}
 function scheduleAll(){draw()}

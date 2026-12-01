@@ -428,6 +428,7 @@ body.simple .chips .chip{padding:8px 12px}
       <legend><b>3</b> Modelo</legend>
       <div class="tpls" id="tpls"></div>
       <div class="opts">
+        <div class="row" data-show="pvid" id="pvOpts"><div class="seg" role="group" aria-label="Lugar del logo" data-k="pos"><button type="button" data-v="arriba" aria-pressed="false">Logo arriba</button><button type="button" data-v="abajo" aria-pressed="true">Logo abajo</button></div><div class="seg" role="group" aria-label="Color de fondo" data-k="bg"><button type="button" data-v="azul" aria-pressed="true">Fondo azul</button><button type="button" data-v="blanco" aria-pressed="false">Fondo blanco</button></div></div>
         <label class="check" data-show="conFoto" for="conFoto"><input type="checkbox" id="conFoto" checked> Con foto</label>
         <div class="seg" data-show="dijo" role="group" aria-label="Variante de Lo dijo" id="dijoVar">
           <button type="button" data-v="foto" aria-pressed="true">Frase sobre foto</button>
@@ -551,7 +552,8 @@ const SEC={
   "Internacionales":{bg:P.cyan,fg:P.navy},
   // Solo en portadas de reel y YouTube
   "Entrevista":{bg:P.navy,fg:P.off},
-  "Editorial":{bg:P.cyan,fg:P.navy}
+  "Editorial":{bg:P.cyan,fg:P.navy},
+  "Sin sección":{bg:P.navy,fg:P.off}
 };
 const sec=()=>SEC[st.sec]||SEC["Deporte"];
 const accent=()=>{const s=sec();return s.bg===P.off?s.fg:s.bg};
@@ -692,7 +694,7 @@ const TPL=[
 const tplById=id=>TPL.find(t=>t.id===id);
 
 function render(ctx,W,H,id,main){ctx.save();ctx.clearRect(0,0,W,H);tplById(id).draw(ctx,W,H,lay(W,H),main);ctx.restore();
-  if(main&&st.fmt==="reel"&&st.box&&typeof comOn==="function"&&comOn()){const b=st.box;ctx.save();ctx.beginPath();ctx.rect(b.x,b.y,b.w,b.h);ctx.clip();drawCom(ctx,b.x,b.y,b.w,b.h);ctx.restore()}}
+  if(main&&vidOn()&&st.box&&typeof comOn==="function"&&comOn()){const b=st.box;ctx.save();ctx.beginPath();ctx.rect(b.x,b.y,b.w,b.h);ctx.clip();drawCom(ctx,b.x,b.y,b.w,b.h);ctx.restore()}}
 
 
 // ---------- Portadas: Reel 9:16 y YouTube 16:9 (láminas 17 y 23 del manual) ----------
@@ -700,7 +702,7 @@ const FMT={post:{w:1080,h:1350,name:"post"},story:{w:1080,h:1920,name:"historia"
 const tplF=t=>t.f||["post","story"];
 // Colores de reel y YouTube (editable "9:16 NOTICIAS REEL"): el panel va con el color de fondo de la etiqueta invertido
 // Ej.: Deporte = panel celeste y texto blanco; Política = panel blanco y texto azul. Entrevista y Editorial, como en el canal.
-const RPO={Entrevista:{panel:P.cyan,txt:P.off},Editorial:{panel:P.navy,txt:P.off}};
+const RPO={Entrevista:{panel:P.cyan,txt:P.off},Editorial:{panel:P.navy,txt:P.off},"Sin sección":{panel:P.navy,txt:P.off}};
 function RP(){const s=sec(),o=RPO[st.sec];return{panel:o?o.panel:s.fg,txt:o?o.txt:s.bg}}
 function pillC(ctx,x,y,text,bg,fg,k){k=k||1;const t=text.toUpperCase();setFont(ctx,900,21*k,0);const w=ctx.measureText(t).width+28*k;
   ctx.fillStyle=bg;ctx.beginPath();ctx.roundRect(x,y,w,28*k,14*k);ctx.fill();ctx.fillStyle=fg;ctx.textBaseline="middle";ctx.fillText(t,x+14*k,y+15*k);ctx.textBaseline="alphabetic";return 28*k}
@@ -715,13 +717,14 @@ function boxText(ctx,F,x,bottom,boxC,txtC,hlC){const padX=F.size*.22,padY=F.size
   if(hasLS)ctx.letterSpacing="0px";return top}
 
 
-const useVid=()=>st.fmt==="reel"&&!!st.vid&&st.vid.videoWidth>0;
+function vidOn(){return st.fmt==="reel"||st.tpl==="pvid"}
+const useVid=()=>vidOn()&&!!st.vid&&st.vid.videoWidth>0;
 // Reel (medidas del editable de Canva, 1080×1920): franja blanca con logo, video o foto, panel de color con etiqueta, título y bajada
 const RL={band:215,vb:945,mx:107,mw:782,end:1580};
 function reelFrame(ctx,W,H,main){const c=RP();ctx.fillStyle=c.panel;ctx.fillRect(0,0,W,H);ctx.fillStyle=P.off;ctx.fillRect(0,0,W,RL.band);
-  photo(ctx,0,RL.band,W,RL.vb-RL.band,"color",main);logoAt(ctx,"color",(W-137)/2,126,137);secPill(ctx,RL.mx,RL.vb+46,null,c.panel,30/28);return c}
+  photo(ctx,0,RL.band,W,RL.vb-RL.band,"color",main);logoAt(ctx,"color",(W-137)/2,126,137);if(st.sec!=="Sin sección")secPill(ctx,RL.mx,RL.vb+46,null,c.panel,30/28);return c}
 // Medidas igual al Canva "O NOTICIAS REEL": título hasta 4 líneas (corto = 2 líneas grandes), bajada más chica y angosta
-function reelText(ctx,c,text,upper,line){const top=RL.vb+46+30+36;
+function reelText(ctx,c,text,upper,line){const top=RL.vb+46+(st.sec==="Sin sección"?0:30+36);
   const B=line?fitText(ctx,line,{max:38,min:30,maxW:upper?700:RL.mw,maxLines:4,maxH:190,upper:true,weight:800,track:0,lead:1.04}):null;
   const F=fitText(ctx,text,{max:88,min:upper?58:56,maxW:RL.mw,maxLines:4,maxH:RL.end-top-(B?B.h+(upper?26:60):0),upper,lead:upper?1.0:1.06});
   const end=drawText(ctx,F,RL.mx,top,c.txt,pickA(c.txt,c.panel));if(B)drawText(ctx,B,RL.mx,end+(upper?26:Math.round(F.size*.3+26)),c.txt,c.txt)}
@@ -735,6 +738,11 @@ TPL.push(
  {id:"rlogo",name:"Cuadro con logo",foto:true,notext:true,nosec:true,f:["reel"],draw(ctx,W,H,L,main){
    photo(ctx,0,0,W,H,"color",main);if($("oscurecer").checked)shade(ctx,0,0,420,W,.45,0);
    logoAt(ctx,"white",(W-180)/2,280,180)}},
+ // Post en video 4:5: video (o foto) y franja con el logo R10 arriba o abajo, fondo azul o blanco
+ {id:"pvid",name:"Video con logo",foto:true,notext:true,nosec:true,f:["post"],draw(ctx,W,H,L,main){
+   const pv=st.pv||{},band=150,up=pv.pos==="arriba",bg=pv.bg==="blanco"?P.off:P.navy,lw=150,lh=lw*45/128;
+   ctx.fillStyle=bg;ctx.fillRect(0,0,W,H);photo(ctx,0,up?band:0,W,H-band,"color",main);
+   logoAt(ctx,logoOn(bg),(W-lw)/2,(up?0:H-band)+(band-lh)/2,lw)}},
  {id:"rarroba",name:"Cuadro con @radio10",foto:true,notext:true,nosec:true,f:["reel"],draw(ctx,W,H,L,main){
    photo(ctx,0,0,W,H,"color",main);
    setFont(ctx,800,40,0);ctx.fillStyle=P.off;ctx.shadowColor="rgba(28,60,108,.6)";ctx.shadowBlur=14;ctx.fillText("@radio10",M,H*.5);ctx.shadowBlur=0}},
@@ -938,7 +946,7 @@ TPL.filter(t=>t.esp).forEach(t=>{const d=t.draw;t.draw=function(ctx,W,H,L,main){
 const URGENT={urgente:"Urgente",ultimo:"Último momento",yultimo:"Último momento"};
 
 // Secciones: botones con el color fijo del manual
-const COVER=["Entrevista","Editorial"],coverFmt=()=>st.fmt==="reel"||st.fmt==="yt"||st.fmt==="tw",secOk=k=>CONTENT.includes(k)||(COVER.includes(k)&&coverFmt());
+const COVER=["Entrevista","Editorial","Sin sección"],coverFmt=()=>st.fmt==="reel"||st.fmt==="yt"||st.fmt==="tw",secOk=k=>k==="Sin sección"?st.fmt==="reel":CONTENT.includes(k)||(COVER.includes(k)&&coverFmt());
 CONTENT.concat(COVER).forEach(k=>{const b=document.createElement("button");b.type="button";b.className="chip";if(COVER.includes(k)){b.dataset.cover="1";b.hidden=true}b.textContent=k;b.dataset.s=k;b.style.background=SEC[k].bg;b.style.color=SEC[k].fg;
   b.onclick=()=>{setSec(k);save()};$("chips").appendChild(b)});
 function setSec(k){if(!SEC[k]||!secOk(k))k="Deporte";st.sec=k;document.querySelectorAll(".chip").forEach(c=>c.setAttribute("aria-pressed",c.dataset.s===k));draw()}
@@ -952,11 +960,11 @@ function okIn(id){const t=tplById(id);return !!t&&tplF(t).includes(st.fmt)&&!!t.
 function setTpl(id){if(!okIn(id))id=TPL.find(t=>okIn(t.id)).id;st.tpl=id;document.querySelectorAll(".tpl").forEach(x=>x.setAttribute("aria-pressed",x.dataset.t===id));syncUI();draw()}
 function circleVisible(){return !!tplById(st.tpl).circ}
 function syncUI(){const t=tplById(st.tpl);
-  const show={carr:!!t.carr,mort:!!t.mort,img2:!!t.img2,news:!t.q&&t.id!=="dijo"&&t.id!=="portada"&&!t.notext,dijo:t.id==="dijo",q:t.id==="dijo"||!!t.q,vid:st.fmt==="reel",conFoto:!!t.flag,circulo:circleVisible(),foto:t.flag?$("conFoto").checked:true};
+  const show={carr:!!t.carr,mort:!!t.mort,img2:!!t.img2,news:!t.q&&t.id!=="dijo"&&t.id!=="portada"&&!t.notext,dijo:t.id==="dijo",q:t.id==="dijo"||!!t.q,vid:vidOn(),pvid:t.id==="pvid",conFoto:!!t.flag,circulo:circleVisible(),foto:t.flag?$("conFoto").checked:true};
   document.querySelectorAll("[data-show]").forEach(el=>el.style.display=show[el.dataset.show]?"flex":"none");
   if(typeof syncBajada==="function"&&$("bajadaWrap"))syncBajada();
   document.querySelectorAll(".chip").forEach(c=>c.disabled=!!URGENT[t.id]||!!t.nosec);
-  $("chips").title=URGENT[t.id]?"En "+t.name+" la etiqueta es fija":t.nosec?"Este modelo no lleva sección":"";if(typeof syncDl==="function"){if(t.carr)renderCarr();else syncDl()}}
+  $("chips").title=URGENT[t.id]?"En "+t.name+" la etiqueta es fija":t.nosec?"Este modelo no lleva sección":"";if(typeof syncDl==="function"){if(t.carr)renderCarr();else syncDl()}if(typeof syncVid==="function")syncVid()}
 function draw(){if(typeof updateCaps==="function")updateCaps();FITREC=[];render(cx,cv.width,cv.height,st.tpl,true);const r=FITREC;FITREC=null;
   $("fitWarn").textContent=r.some(Boolean)?"El texto es muy largo para este modelo: acortalo o probá otro modelo.":"";
   scheduleThumbs()}
@@ -965,7 +973,7 @@ function scheduleAll(){draw()}
 
 const lastTpl={};
 function fmt(f){if(typeof vBusy!=="undefined"&&vBusy)return;if(!FMT[f])f="post";lastTpl[st.fmt]=st.tpl;st.fmt=f;Object.keys(FMT).forEach(k=>$("f-"+k).setAttribute("aria-pressed",k===f));
-  document.querySelectorAll(".chip[data-cover]").forEach(b=>b.hidden=!coverFmt());if(!secOk(st.sec)){st.sec="Deporte";document.querySelectorAll(".chip").forEach(c=>c.setAttribute("aria-pressed",c.dataset.s===st.sec))}
+  document.querySelectorAll(".chip[data-cover]").forEach(b=>b.hidden=!secOk(b.dataset.s));if(!secOk(st.sec)){st.sec="Deporte";document.querySelectorAll(".chip").forEach(c=>c.setAttribute("aria-pressed",c.dataset.s===st.sec))}
   const Z=FMT[f];cv.width=Z.w;cv.height=Z.h;cv.classList.toggle("story",Z.h>Z.w*1.5);cv.classList.toggle("yt",f==="yt"||f==="tw");$("tpls").classList.toggle("wide",f==="yt"||f==="tw");
   document.querySelectorAll(".tpl").forEach(b=>b.hidden=!okIn(b.dataset.t));
   $("fmtHint").textContent={reel:"Reel con el diseño del editable “9:16 Noticias Reel”. Para video, subilo en el paso 4 y exportalo con la marca.",yt:"Miniatura de YouTube 1280×720. Abajo a la derecha YouTube pone la duración: no va texto ahí. Texto de portada: en mayúsculas y hasta 5 palabras.",tw:"Textuales para X (1920×1080). En “Quién lo dijo” poné nombre, coma y cargo: Joana Enrique, cartonera de Luján.",story:"",post:""}[f];
@@ -1018,7 +1026,7 @@ function vIco(id,k,lab){const b=$(id);if(b._k!==k){b.innerHTML='<svg viewBox="0 
 function vTime(){const v=st.vid,e=$("vtime");if(e)e.textContent=v&&isFinite(v.duration)?mmss(v.currentTime)+" / "+mmss(v.duration):""}
 function syncVid(){syncDl();const v=st.vid,has=!!v;$("vctl").hidden=!has;$("vexp").hidden=!has;$("vdrop").hidden=has;
   if(has){vIco("vplay",v.paused?"play":"pause",v.paused?"Reproducir":"Pausar");vIco("vsound",v.muted?"off":"on",v.muted?"Activar sonido":"Silenciar");vTime();
-    if(st.fmt!=="reel"&&!v.paused&&!vBusy){v._wasPlaying=true;v.pause()}}}
+    if(!vidOn()&&!v.paused&&!vBusy){v._wasPlaying=true;v.pause()}}}
 function setVideo(f){if(vBusy)return;if(!f.type.startsWith("video/")){vmsg("Ese archivo no es un video.");return}
   if(st.vid){st.vid.pause();st.vid.removeAttribute("src");st.vid.load()}if(st.vurl)URL.revokeObjectURL(st.vurl);
   const v=document.createElement("video");v.muted=true;v.loop=true;v.playsInline=true;v.preload="auto";st.vurl=URL.createObjectURL(f);
@@ -1031,7 +1039,7 @@ function quitVideo(){if(vBusy)return;const v=st.vid;if(!v)return;v.pause();st.vi
 (function(){const d=$("vdrop"),inp=$("vfile");d.onclick=()=>inp.click();d.onkeydown=e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();inp.click()}};
   inp.onchange=()=>inp.files[0]&&setVideo(inp.files[0]);d.ondragover=e=>{e.preventDefault();d.classList.add("over")};d.ondragleave=()=>d.classList.remove("over");
   d.ondrop=e=>{e.preventDefault();d.classList.remove("over");const f=e.dataTransfer.files[0];f&&setVideo(f)}})();
-cv.addEventListener("drop",e=>{const f=e.dataTransfer.files[0];if(f&&f.type.startsWith("video/")&&st.fmt==="reel")setVideo(f)});
+cv.addEventListener("drop",e=>{const f=e.dataTransfer.files[0];if(f&&f.type.startsWith("video/")&&vidOn())setVideo(f)});
 $("vplay").onclick=()=>{const v=st.vid;if(!v||vBusy)return;v.paused?v.play():v.pause()};
 $("vsound").onclick=()=>{const v=st.vid;if(!v||vBusy)return;v.muted=!v.muted;if(v._spk)v._spk.gain.value=v.muted?0:1;if(!v.muted&&st.actx)st.actx.resume();syncVid()};
 $("vquit").onclick=quitVideo;
@@ -1075,6 +1083,9 @@ async function exportVid(){const v=st.vid;if(!v)return;if(vBusy){vCancel=true;if
   catch(e){vBusy=false;ui(false);v.loop=true;vmsg("No se pudo exportar el video ("+(e&&e.message||"error")+").")}
   finally{if(cs)cs.getTracks().forEach(t=>t.stop());if(vs)vs.getTracks().forEach(t=>t.stop())}}
 $("vexp").onclick=exportVid;
+st.pv={pos:"abajo",bg:"azul"};try{Object.assign(st.pv,JSON.parse(localStorage.getItem("r10-pv")||"{}"))}catch(e){}
+document.querySelectorAll("#pvOpts .seg").forEach(g=>{const k=g.dataset.k,mark=()=>g.querySelectorAll("button").forEach(b=>b.setAttribute("aria-pressed",b.dataset.v===st.pv[k]));mark();
+  g.onclick=e=>{const b=e.target.closest("button");if(!b)return;st.pv[k]=b.dataset.v;mark();try{localStorage.setItem("r10-pv",JSON.stringify(st.pv))}catch(_){}draw()}});
 
 // "En comunicación": recuadro con la foto de quien habla y barra con nombre | cargo, encima del video o la foto del reel.
 var COM_IMG=null;

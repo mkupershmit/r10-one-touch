@@ -428,7 +428,7 @@ body.simple .chips .chip{padding:8px 12px}
       <legend><b>3</b> Modelo</legend>
       <div class="tpls" id="tpls"></div>
       <div class="opts">
-        <div class="row" data-show="pvid" id="pvOpts"><div class="seg" role="group" aria-label="Lugar del logo" data-k="pos"><button type="button" data-v="arriba" aria-pressed="false">Logo arriba</button><button type="button" data-v="abajo" aria-pressed="true">Logo abajo</button></div><div class="seg" role="group" aria-label="Color de fondo" data-k="bg"><button type="button" data-v="azul" aria-pressed="true">Fondo azul</button><button type="button" data-v="blanco" aria-pressed="false">Fondo blanco</button></div></div>
+        <div class="row" data-show="pvid" id="pvOpts"><div class="seg" role="group" aria-label="Lugar del logo" data-k="pos"><button type="button" data-v="arriba" aria-pressed="false">Logo arriba</button><button type="button" data-v="abajo" aria-pressed="true">Logo abajo</button></div><div class="seg" role="group" aria-label="Color de fondo" data-k="bg"><button type="button" data-v="azul" aria-pressed="true">Fondo azul</button><button type="button" data-v="blanco" aria-pressed="false">Fondo blanco</button><button type="button" data-v="sin" aria-pressed="false">Sin fondo</button></div></div>
         <label class="check" data-show="conFoto" for="conFoto"><input type="checkbox" id="conFoto" checked> Con foto</label>
         <div class="seg" data-show="dijo" role="group" aria-label="Variante de Lo dijo" id="dijoVar">
           <button type="button" data-v="foto" aria-pressed="true">Frase sobre foto</button>
@@ -744,8 +744,10 @@ TPL.push(
  // Post en video 4:5: video (o foto) y franja con el logo R10 arriba o abajo, fondo azul o blanco
  {id:"pvid",name:"Video con logo",foto:true,notext:true,nosec:true,f:["post"],draw(ctx,W,H,L,main){
    const pv=st.pv||{},band=150,up=pv.pos==="arriba",bg=pv.bg==="blanco"?P.off:P.navy,lw=150,lh=lw*45/128;
+   const ly=(up?0:H-band)+(band-lh)/2;
+   if(pv.bg==="sin"){photo(ctx,0,0,W,H,"color",main);ctx.save();ctx.shadowColor="rgba(0,0,0,.45)";ctx.shadowBlur=18;logoAt(ctx,"white",(W-lw)/2,ly,lw);ctx.restore();return}
    ctx.fillStyle=bg;ctx.fillRect(0,0,W,H);photo(ctx,0,up?band:0,W,H-band,"color",main);
-   logoAt(ctx,logoOn(bg),(W-lw)/2,(up?0:H-band)+(band-lh)/2,lw)}},
+   logoAt(ctx,logoOn(bg),(W-lw)/2,ly,lw)}},
  {id:"rarroba",name:"Cuadro con @radio10",foto:true,notext:true,nosec:true,f:["reel"],draw(ctx,W,H,L,main){
    photo(ctx,0,0,W,H,"color",main);
    setFont(ctx,800,40,0);ctx.fillStyle=P.off;ctx.shadowColor="rgba(28,60,108,.6)";ctx.shadowBlur=14;ctx.fillText("@radio10",M,H*.5);ctx.shadowBlur=0}},

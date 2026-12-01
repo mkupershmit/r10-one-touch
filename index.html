@@ -1,4 +1,10 @@
-<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}/* Entrada suave al abrir la app: encabezado, zócalo, pasos y vista previa aparecen escalonados */
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}#ytBox{display:flex;flex-direction:column;gap:10px}#ytBox[hidden]{display:none}
+.ytseg{flex-wrap:wrap}.ytseg button{font-size:11px;padding:9px 6px}
+.ytrow{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.ytchk{display:flex;flex-direction:column;gap:5px;font:700 12px/1.4 var(--display)}
+.ytchk .ok{color:var(--cyan)}.ytchk .warn,#ytN.warn{color:var(--rose)}.ytchk .tip{color:var(--muted);display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.ytacts{display:flex;gap:8px;flex-wrap:wrap}
+/* Entrada suave al abrir la app: encabezado, zócalo, pasos y vista previa aparecen escalonados */
 @media (prefers-reduced-motion:no-preference){
 .intro header{animation:apDown .6s cubic-bezier(.2,.8,.2,1) both}
 .ticker{animation:apWipe .7s ease-out .15s both}
@@ -479,8 +485,9 @@ body.simple .chips .chip{padding:8px 12px}
     </fieldset>
 
     <fieldset id="fsCaps">
-      <legend><b>5</b> Texto para Instagram</legend>
-      <p class="hint">Tres opciones para pegar al subir la placa: emoji + titular, párrafos cortos con emoji, citas y 5 hashtags. Las notas del radar traen los textos escritos con IA.</p>
+      <legend><b>5</b> <span id="capsT">Texto para Instagram</span></legend>
+      <div id="ytBox" hidden></div>
+      <p class="hint" id="capsHint">Tres opciones para pegar al subir la placa: emoji + titular, párrafos cortos con emoji, citas y 5 hashtags. Las notas del radar traen los textos escritos con IA.</p>
       <div class="caps" id="caps"></div>
     </fieldset>
   </form>
@@ -713,10 +720,11 @@ const useVid=()=>st.fmt==="reel"&&!!st.vid&&st.vid.videoWidth>0;
 const RL={band:215,vb:945,mx:107,mw:782,end:1580};
 function reelFrame(ctx,W,H,main){const c=RP();ctx.fillStyle=c.panel;ctx.fillRect(0,0,W,H);ctx.fillStyle=P.off;ctx.fillRect(0,0,W,RL.band);
   photo(ctx,0,RL.band,W,RL.vb-RL.band,"color",main);logoAt(ctx,"color",(W-137)/2,126,137);secPill(ctx,RL.mx,RL.vb+46,null,c.panel,30/28);return c}
+// Medidas igual al Canva "O NOTICIAS REEL": título hasta 4 líneas (corto = 2 líneas grandes), bajada más chica y angosta
 function reelText(ctx,c,text,upper,line){const top=RL.vb+46+30+36;
-  const B=line?fitText(ctx,line,{max:45,min:34,maxW:RL.mw,maxLines:4,maxH:190,upper:true,weight:800,track:0,lead:1.04}):null;
-  const F=fitText(ctx,text,{max:97,min:58,maxW:RL.mw,maxLines:upper?5:6,maxH:RL.end-top-(B?B.h+(upper?34:60):0),upper,lead:1.0});
-  const end=drawText(ctx,F,RL.mx,top,c.txt,pickA(c.txt,c.panel));if(B)drawText(ctx,B,RL.mx,end+(upper?34:Math.round(F.size*.3+30)),c.txt,c.txt)}
+  const B=line?fitText(ctx,line,{max:38,min:30,maxW:upper?700:RL.mw,maxLines:4,maxH:190,upper:true,weight:800,track:0,lead:1.04}):null;
+  const F=fitText(ctx,text,{max:88,min:upper?58:56,maxW:RL.mw,maxLines:4,maxH:RL.end-top-(B?B.h+(upper?26:60):0),upper,lead:upper?1.0:1.06});
+  const end=drawText(ctx,F,RL.mx,top,c.txt,pickA(c.txt,c.panel));if(B)drawText(ctx,B,RL.mx,end+(upper?26:Math.round(F.size*.3+26)),c.txt,c.txt)}
 const YM=56; // margen YouTube
 const logoOn=bg=>bg===P.off?"color":"white";
 TPL.push(
@@ -960,7 +968,7 @@ function fmt(f){if(typeof vBusy!=="undefined"&&vBusy)return;if(!FMT[f])f="post";
   document.querySelectorAll(".chip[data-cover]").forEach(b=>b.hidden=!coverFmt());if(!secOk(st.sec)){st.sec="Deporte";document.querySelectorAll(".chip").forEach(c=>c.setAttribute("aria-pressed",c.dataset.s===st.sec))}
   const Z=FMT[f];cv.width=Z.w;cv.height=Z.h;cv.classList.toggle("story",Z.h>Z.w*1.5);cv.classList.toggle("yt",f==="yt"||f==="tw");$("tpls").classList.toggle("wide",f==="yt"||f==="tw");
   document.querySelectorAll(".tpl").forEach(b=>b.hidden=!okIn(b.dataset.t));
-  $("fmtHint").textContent={reel:"Reel con el diseño del editable “9:16 Noticias Reel”. Para video, subilo en el paso 4 y exportalo con la marca.",yt:"Miniatura de YouTube 1280×720. Abajo a la derecha YouTube pone la duración: no va texto ahí.",tw:"Textuales para X (1920×1080). En “Quién lo dijo” poné nombre, coma y cargo: Joana Enrique, cartonera de Luján.",story:"",post:""}[f];
+  $("fmtHint").textContent={reel:"Reel con el diseño del editable “9:16 Noticias Reel”. Para video, subilo en el paso 4 y exportalo con la marca.",yt:"Miniatura de YouTube 1280×720. Abajo a la derecha YouTube pone la duración: no va texto ahí. Texto de portada: en mayúsculas y hasta 5 palabras.",tw:"Textuales para X (1920×1080). En “Quién lo dijo” poné nombre, coma y cargo: Joana Enrique, cartonera de Luján.",story:"",post:""}[f];
   try{localStorage.setItem("r10-fmt",f)}catch(e){}
   st.ox=0;st.oy=0;setTpl(okIn(st.tpl)?st.tpl:(lastTpl[f]&&okIn(lastTpl[f])?lastTpl[f]:""));if(typeof syncVid==="function"){if(f==="reel"&&st.vid&&st.vid.paused&&st.vid._wasPlaying){st.vid._wasPlaying=false;st.vid.play()}syncVid()}}
 Object.keys(FMT).forEach(k=>$("f-"+k).onclick=()=>fmt(k));
@@ -1476,4 +1484,60 @@ Promise.all(['800 70px Montserrat','900 21px Montserrat','600 26px Montserrat'].
 </script>
 
 <script>if("serviceWorker"in navigator)addEventListener("load",()=>navigator.serviceWorker.register("/sw.js").catch(()=>{}))</script>
+<script>
+// ---------- YouTube: reglas del manual (portada en MAYÚSCULAS y hasta 5 palabras; título hasta 60 caracteres con "|"; descripción con link al vivo, resumen e índice; 3 a 5 hashtags) ----------
+(function(){
+const LIVE="https://www.youtube.com/c/Radio10am/live";
+const TIPOS={noticia:["Noticia","impacto o consecuencia (ej.: CAYÓ EL MINISTRO)"],entrevista:["Entrevista","el concepto de la charla (ej.: EL PLAN CRUEL)"],editorial:["Editorial","el veredicto del conductor (ej.: GESTIÓN FALLIDA)"],debate:["Debate","la tensión del momento (ej.: FUERA DE CONTROL)"],completo:["Programa completo","PROGRAMA COMPLETO"]};
+const box=$("ytBox");if(!box)return;let tipo="noticia",edited=false;
+box.innerHTML='<p class="hint">Reglas del manual de YouTube: la portada provoca y el título explica. Portada en MAYÚSCULAS y hasta 5 palabras; título hasta 60 caracteres, con <b>|</b>; no repetir palabras entre portada y título.</p>'+
+ '<div class="seg ytseg" id="ytTipo" role="group" aria-label="Tipo de video">'+Object.entries(TIPOS).map(([k,t])=>'<button type="button" data-k="'+k+'" aria-pressed="'+(k==="noticia")+'">'+t[0]+'</button>').join("")+'</div>'+
+ '<div class="ytrow"><label for="ytProg">Programa <input type="text" id="ytProg" maxlength="40" placeholder="Ej.: Mañana Sylvestre"></label><label for="ytCond">Conductor <input type="text" id="ytCond" maxlength="40" placeholder="Ej.: Gustavo Sylvestre"></label></div>'+
+ '<div class="ytchk" id="ytChk"></div>'+
+ '<div class="cap"><b>Título para YouTube <span id="ytN"></span></b><textarea id="ytTit" rows="2" maxlength="100"></textarea><div class="ytacts"><button type="button" class="btn ghost small" id="ytRe">Volver a sugerir</button><button type="button" class="btn ghost small" data-copy="ytTit">Copiar título</button></div></div>'+
+ '<div class="cap"><b>Descripción</b><pre id="ytDesc"></pre><button type="button" class="btn ghost small" data-copy="ytDesc">Copiar descripción</button></div>';
+try{const m=JSON.parse(localStorage.getItem("r10yt")||"{}");$("ytProg").value=m.p||"";$("ytCond").value=m.c||""}catch(e){}
+const plain=s=>(s||"").replace(/\*/g,"").replace(/[“”"]/g,"").replace(/\s+/g," ").trim();
+const isQ=()=>{const t=tplById(st.tpl);return !!(t&&t.q)};
+const portada=()=>plain(isQ()?$("frase").value:$("titular").value);
+const words=s=>plain(s).split(" ").filter(w=>/[0-9A-Za-zÁÉÍÓÚÑáéíóúñü]/.test(w));
+const norm=w=>w.toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g,"").replace(/[^a-z0-9]/g,"");
+const who=()=>plain($("autor").value).split(",")[0].trim();
+const ape=n=>{const p=plain(n).split(" ").filter(Boolean);return p[p.length-1]||""};
+const baj=()=>plain(($("conBajada").checked&&$("bajada").value)||NOTE_DESC||headline()||"");
+const cut=(s,n)=>{s=plain(s).replace(/[.]$/,"");if(s.length<=n)return s;const c=s.slice(0,n+1).lastIndexOf(" ");return s.slice(0,c>12?c:n).replace(/[,;:]$/,"").replace(/(\s+\S{1,3})+$/,"")};
+const fecha=()=>new Date().toLocaleDateString("es-AR",{day:"2-digit",month:"2-digit",year:"numeric",timeZone:"America/Argentina/Buenos_Aires"});
+function sugerir(){const pr=plain($("ytProg").value),co=plain($("ytCond").value),fr=plain($("frase").value),b=baj(),w=who(),en=pr?" en "+pr:"";
+  if(tipo==="entrevista")return '"'+cut(fr||b,32)+'" | '+(w||"Entrevista")+(co?" con "+co:"");
+  if(tipo==="editorial")return cut(fr||b,34)+" | Editorial de "+(ape(co||w)||"Radio 10")+en;
+  if(tipo==="debate")return cut(b||fr,32)+" | El cruce"+(en||" en Radio 10");
+  if(tipo==="completo")return (pr||"Radio 10")+(co?" con "+co:"")+(b?" | "+cut(b,22):"")+" | "+fecha();
+  const p=b.split(/:\s|;\s|\s[–-]\s|,\s/);return p.length>1&&p[0].length>12?cut(p[0],36)+" | "+cut(p.slice(1).join(", "),22):cut(b,60)}
+function desc(){const b=baj(),out=["🔴 Seguí Radio 10 en vivo: "+LIVE];if(b)out.push(cut(b,148)+".");
+  if(tipo==="completo")out.push("Índice:\n00:00 - Inicio\n00:00 - (tema)\n00:00 - (tema)");
+  out.push("Seguinos:\nWeb: https://www.radio10.com.ar\nInstagram: https://www.instagram.com/radio10/\nX: https://x.com/Radio10\nFacebook: https://www.facebook.com/radio10/");
+  let h=tags(portada()+" . "+who()+" . "+plain($("ytCond").value),b+" "+(typeof NOTE_TEXT==="string"?NOTE_TEXT:"")).split(" ");if(h.length<3)h.push("#Noticias","#Argentina");
+  out.push([...new Set(h)].slice(0,5).join(" "));return out.join("\n\n")}
+function upd(){const yt=st.fmt==="yt";box.hidden=!yt;$("caps").hidden=yt;$("capsHint").hidden=yt;$("capsT").textContent=yt?"Texto para YouTube":"Texto para Instagram";if(!yt)return;
+  const T=$("ytTit");if(!edited&&document.activeElement!==T)T.value=sugerir();
+  const tit=T.value.trim(),n=tit.length,pw=words(portada()),pk=new Set(pw.map(norm).filter(w=>w.length>3)),rep=[...new Set(words(tit).filter(w=>pk.has(norm(w))))];
+  $("ytN").textContent="("+n+"/60)";$("ytN").className=n>60?"warn":"";
+  const L=[],ok=(c,t)=>L.push('<span class="'+(c?"ok":"warn")+'">'+(c?"✓ ":"⚠ ")+t+"</span>");
+  ok(pw.length&&pw.length<=5,"Portada: "+pw.length+(pw.length===1?" palabra":" palabras")+(pw.length>5?". El manual pide hasta 5.":"."));
+  L.push('<span class="tip">Qué va en la portada: '+TIPOS[tipo][1]+(tipo==="completo"&&portada().toUpperCase()!=="PROGRAMA COMPLETO"?' <button type="button" class="btn ghost small" id="ytPC">Poner PROGRAMA COMPLETO</button>':"")+"</span>");
+  ok(n&&n<=60,n>60?"El título tiene "+n+" caracteres: recortalo a 60.":"Título de "+n+" caracteres.");
+  ok(tit.includes("|"),tit.includes("|")?"Usa la barra | para separar.":"Falta la barra | entre la noticia y el resto.");
+  ok(!rep.length,rep.length?"Repite palabras de la portada: "+rep.join(", ")+".":"No repite palabras de la portada.");
+  $("ytChk").innerHTML=L.join("");const pc=$("ytPC");if(pc)pc.onclick=()=>{const f=$("titular");f.value="PROGRAMA COMPLETO";f.dispatchEvent(new Event("input",{bubbles:true}))};
+  $("ytDesc").textContent=desc()}
+let tm=0;const later=()=>{clearTimeout(tm);tm=setTimeout(upd,200)};
+document.addEventListener("input",e=>{if(e.target.id==="ytTit")edited=true;if(e.target.id==="ytProg"||e.target.id==="ytCond")try{localStorage.setItem("r10yt",JSON.stringify({p:$("ytProg").value,c:$("ytCond").value}))}catch(_){}later()});
+document.addEventListener("click",later);document.addEventListener("change",later);
+$("ytTipo").onclick=e=>{const b=e.target.closest("button");if(!b)return;tipo=b.dataset.k;edited=false;$("ytTipo").querySelectorAll("button").forEach(x=>x.setAttribute("aria-pressed",x===b))};
+$("ytRe").onclick=()=>{edited=false};
+box.addEventListener("click",async e=>{const b=e.target.closest("[data-copy]");if(!b)return;const el=$(b.dataset.copy),t=el.value!==undefined?el.value:el.textContent,o=b.textContent;
+  try{await navigator.clipboard.writeText(t);b.textContent="Copiado"}catch(_){b.textContent="No se pudo copiar"}setTimeout(()=>b.textContent=o,2000)});
+upd();
+})();
+</script>
 </body></html>

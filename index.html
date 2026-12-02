@@ -592,7 +592,7 @@ function layoutText(ctx,toks,size,maxW,weight,track){setFont(ctx,weight,size,tra
 // Titular adaptable: busca el tamaño MÁS GRANDE que entra en el espacio del modelo (ancho, alto y líneas)
 // Títulos y frases (tamaño base 80 o más): con poco texto crecen hasta 30% más; con mucho se achican.
 // Máximo de renglones por formato; si el texto no entra así, usa los renglones del modelo antes que achicar de más.
-const FIT_LINES={post:5,story:5,reel:4,yt:3,tw:4};
+const FIT_LINES={post:5,story:5,reel:5,yt:5,tw:5};
 function fitText(ctx,text,o){const base=o.max||o.size||70;if(!(base>=80)||o.fixed)return fitCore(ctx,text,o);
   const g={...o,max:Math.round(base*1.3/2)*2},ml=FIT_LINES[st.fmt];
   if(ml&&ml<(o.maxLines||5)){const R=FITREC;FITREC=[];const r=fitCore(ctx,text,{...g,maxLines:ml}),bad=FITREC[0];FITREC=R;if(!bad){if(FITREC)FITREC.push(false);return r}}

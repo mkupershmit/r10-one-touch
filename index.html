@@ -590,7 +590,14 @@ function layoutText(ctx,toks,size,maxW,weight,track){setFont(ctx,weight,size,tra
   toks.forEach(t=>{const tw=ctx.measureText(t.w).width;if(cur.length&&w+sp+tw>maxW){lines.push(cur);cur=[];w=0}cur.push({...t,tw});w+=(cur.length>1?sp:0)+tw});if(cur.length)lines.push(cur);return{lines,sp}}
 // Titular: encaja tamaño entre start y min, con máximo de líneas y alto
 // Titular adaptable: busca el tamaño MÁS GRANDE que entra en el espacio del modelo (ancho, alto y líneas)
-function fitText(ctx,text,o){const toks=tokens(text,o.upper!==false);const max=o.max||o.size||70,min=o.min||46,maxL=o.maxLines||5;let L,size;
+// Títulos y frases (tamaño base 80 o más): con poco texto crecen hasta 30% más; con mucho se achican.
+// Máximo de renglones por formato; si el texto no entra así, usa los renglones del modelo antes que achicar de más.
+const FIT_LINES={post:5,story:5,reel:4,yt:3,tw:4};
+function fitText(ctx,text,o){const base=o.max||o.size||70;if(!(base>=80)||o.fixed)return fitCore(ctx,text,o);
+  const g={...o,max:Math.round(base*1.3/2)*2},ml=FIT_LINES[st.fmt];
+  if(ml&&ml<(o.maxLines||5)){const R=FITREC;FITREC=[];const r=fitCore(ctx,text,{...g,maxLines:ml}),bad=FITREC[0];FITREC=R;if(!bad){if(FITREC)FITREC.push(false);return r}}
+  return fitCore(ctx,text,g)}
+function fitCore(ctx,text,o){const toks=tokens(text,o.upper!==false);const max=o.max||o.size||70,min=o.min||46,maxL=o.maxLines||5;let L,size;
   for(size=max;size>=min;size-=2){L=layoutText(ctx,toks,size,o.maxW,o.weight||800,o.track??TRACK);const pitch=size*(o.lead||1.043),h=(L.lines.length-1)*pitch+size*.72;
     const wide=Math.max(0,...L.lines.map(ln=>ln.reduce((s,t)=>s+t.tw,0)+L.sp*(ln.length-1)));
     if(L.lines.length<=maxL&&(!o.maxH||h<=o.maxH)&&wide<=o.maxW+1){if(FITREC)FITREC.push(false);return{...L,size,pitch,h,o}}}

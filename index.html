@@ -4,6 +4,9 @@
 .ytchk{display:flex;flex-direction:column;gap:5px;font:700 12px/1.4 var(--display)}
 .ytchk .ok{color:var(--cyan)}.ytchk .warn,#ytN.warn{color:var(--rose)}.ytchk .tip{color:var(--muted);display:flex;gap:8px;align-items:center;flex-wrap:wrap}
 .ytacts{display:flex;gap:8px;flex-wrap:wrap}
+/* Barra de progreso al buscar noticias */
+.rprog{height:3px;border-radius:3px;background:var(--line);overflow:hidden;margin:-4px 0 6px}.rprog[hidden]{display:none}
+.rprog i{display:block;height:100%;width:0;border-radius:3px;background:linear-gradient(90deg,var(--cyan),var(--pink))}
 /* Entrada suave al abrir la app: encabezado, zócalo, pasos y vista previa aparecen escalonados */
 @media (prefers-reduced-motion:no-preference){
 .intro header{animation:apDown .6s cubic-bezier(.2,.8,.2,1) both}
@@ -366,7 +369,7 @@ body.simple .chips .chip{padding:8px 12px}
     <fieldset id="fsNota">
       <legend><b>1</b> Nota</legend>
       <div class="radar" id="radar" hidden>
-        <div class="radar-h"><b>Últimas notas</b><label class="check sound" for="sonido"><input type="checkbox" id="sonido"> Aviso con sonido</label><button class="btn ghost small" type="button" id="radarUpd">Buscar noticias</button></div><p class="hint" id="radarUpdInfo" role="status" hidden></p>
+        <div class="radar-h"><b>Últimas notas</b><label class="check sound" for="sonido"><input type="checkbox" id="sonido"> Aviso con sonido</label><button class="btn ghost small" type="button" id="radarUpd">Buscar noticias</button></div><div class="rprog" id="radarProg" hidden><i></i></div><p class="hint" id="radarUpdInfo" role="status" hidden></p>
         <div class="rfilt" id="rfilt" role="group" aria-label="Filtrar por origen">
           <button type="button" data-f="todo" aria-pressed="true">Todo</button>
           <button type="button" data-f="web" aria-pressed="false">Web</button>
@@ -1394,7 +1397,9 @@ async function pollRadar(){try{const r=await fetch("api/radar?m="+Math.floor(Dat
     if(prev){const nuevas=d.ticker.filter(x=>!prev.has(x.url)).length;if(nuevas){$("toast").textContent=`${nuevas} noticia(s) nueva(s) en el zócalo.`;const tk=$("ticker");tk.classList.remove("flash");void tk.offsetWidth;tk.classList.add("flash");if($("sonido").checked)beep()}}return true}catch(e){return false}}
 // El radar solo se actualiza cuando el redactor toca "Actualizar" (no hay actualización automática).
 $("radar").hidden=false;{const p=document.createElement("p");p.className="empty";p.textContent="Tocá “Buscar noticias” para traer las últimas noticias de los portales.";$("radarList").appendChild(p)}
-$("radarUpd").onclick=async()=>{const b=$("radarUpd"),inf=$("radarUpdInfo");b.disabled=true;inf.hidden=false;inf.textContent="Buscando las últimas noticias…";const ok=await pollRadar();b.disabled=false;inf.textContent=ok?"Radar al día: "+ago(RADAR.updated)+".":"No se pudo actualizar. Probá de nuevo en un minuto.";setTimeout(()=>{inf.hidden=true},6000)};
+$("radarUpd").onclick=async()=>{const b=$("radarUpd"),inf=$("radarUpdInfo");b.disabled=true;inf.hidden=false;inf.textContent="Buscando las últimas noticias…";
+  const pg=$("radarProg"),pi=pg.firstChild;pg.hidden=false;pi.style.transition="none";pi.style.width="0";void pi.offsetWidth;pi.style.transition="width 8s cubic-bezier(.1,.7,.3,1)";pi.style.width="90%";
+  const ok=await pollRadar();pi.style.transition="width .35s ease-out";pi.style.width="100%";setTimeout(()=>{pg.hidden=true},700);b.disabled=false;inf.textContent=ok?"Radar al día: "+ago(RADAR.updated)+".":"No se pudo actualizar. Probá de nuevo en un minuto.";setTimeout(()=>{inf.hidden=true},6000)};
 // Hora de Buenos Aires y clima (SMN, se actualiza con el radar)
 function tickClock(){try{$("clock").textContent=new Intl.DateTimeFormat("es-AR",{timeZone:"America/Argentina/Buenos_Aires",hour:"2-digit",minute:"2-digit",hour12:false}).format(new Date())+" hs"}catch(e){}}
 tickClock();setInterval(tickClock,15000);

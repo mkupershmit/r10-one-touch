@@ -1,4 +1,5 @@
-<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}#ytBox{display:flex;flex-direction:column;gap:10px}#ytBox[hidden]{display:none}
+<!doctype html><html><head>
+<script type="importmap">{"imports":{"mediabunny":"/vendor/mediabunny.min.mjs"}}</script><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}#ytBox{display:flex;flex-direction:column;gap:10px}#ytBox[hidden]{display:none}
 .ytseg{flex-wrap:wrap}.ytseg button{font-size:11px;padding:9px 6px}
 .ytrow{display:grid;grid-template-columns:1fr 1fr;gap:10px}
 .ytchk{display:flex;flex-direction:column;gap:5px;font:700 12px/1.4 var(--display)}
@@ -617,7 +618,7 @@ function brPath(ctx,x,y,w,h,r){ctx.beginPath();ctx.moveTo(x,y);ctx.lineTo(x+w,y)
 function photo(ctx,x,y,w,h,mode,main){
   ctx.save();ctx.beginPath();ctx.rect(x,y,w,h);ctx.clip();
   const V=typeof useVid==="function"&&useVid();
-  if(V||st.img){let im,iw,ih;if(V){im=st.vid;iw=im.videoWidth;ih=im.videoHeight;if(mode==="bw")ctx.filter="grayscale(1) contrast(1.12)"}else{im=variant(st.img,mode);iw=im.width;ih=im.height}
+  if(V||st.img){let im,iw,ih;if(V){im=st.vframe||st.vid;iw=st.vframe?im.width:im.videoWidth;ih=st.vframe?im.height:im.videoHeight;if(mode==="bw")ctx.filter="grayscale(1) contrast(1.12)"}else{im=variant(st.img,mode);iw=im.width;ih=im.height}
     const z=+$("zoom").value,s=Math.max(w/iw,h/ih)*z,dw=iw*s,dh=ih*s;
     let px=x+(w-dw)/2+st.ox,py=y+(h-dh)/2+st.oy;px=Math.min(x,Math.max(x+w-dw,px));py=Math.min(y,Math.max(y+h-dh,py));
     if(main){st.ox=px-(x+(w-dw)/2);st.oy=py-(y+(h-dh)/2);st.box={x,y,w,h}}ctx.drawImage(im,px,py,dw,dh);ctx.filter="none"}
@@ -1047,13 +1048,13 @@ function syncVid(){syncDl();const v=st.vid,has=!!v;$("vctl").hidden=!has;$("vexp
     if(!vidOn()&&!v.paused&&!vBusy){v._wasPlaying=true;v.pause()}}}
 function setVideo(f){if(vBusy)return;if(!f.type.startsWith("video/")){vmsg("Ese archivo no es un video.");return}
   if(st.vid){st.vid.pause();st.vid.removeAttribute("src");st.vid.load()}if(st.vurl)URL.revokeObjectURL(st.vurl);
-  const v=document.createElement("video");v.muted=true;v.loop=true;v.playsInline=true;v.preload="auto";st.vurl=URL.createObjectURL(f);
+  const v=document.createElement("video");v.muted=true;v.loop=true;v.playsInline=true;v.preload="auto";st.vfile=f;st.vurl=URL.createObjectURL(f);
   v.onloadeddata=()=>{st.vid=v;st.ox=0;st.oy=0;$("zoom").value=1;
     vmsg(`Video de ${mmss(v.duration)}.`+(v.duration>180?" Instagram acepta reels de hasta 3 minutos: cortalo antes.":" “Descargar video” lo graba con la marca (tarda lo que dura el video). Para la portada, pausalo en el cuadro que quieras y tocá “Bajar solo la portada”."));
     v.play().catch(()=>{});draw();syncVid()};
   v.onplay=()=>{syncVid();vTick()};v.onpause=()=>{syncVid();if(!vBusy)draw()};
   v.onerror=()=>vmsg("No se pudo abrir ese video. Probá exportarlo en MP4 (H.264).");v.src=st.vurl}
-function quitVideo(){if(vBusy)return;const v=st.vid;if(!v)return;v.pause();st.vid=null;v.removeAttribute("src");v.load();URL.revokeObjectURL(st.vurl);st.vurl=null;st.ox=0;st.oy=0;$("vfile").value="";vmsg("");syncVid();draw()}
+function quitVideo(){if(vBusy)return;const v=st.vid;if(!v)return;v.pause();st.vid=null;v.removeAttribute("src");v.load();URL.revokeObjectURL(st.vurl);st.vurl=null;st.vfile=null;st.ox=0;st.oy=0;$("vfile").value="";vmsg("");syncVid();draw()}
 (function(){const d=$("vdrop"),inp=$("vfile");d.onclick=()=>inp.click();d.onkeydown=e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();inp.click()}};
   inp.onchange=()=>inp.files[0]&&setVideo(inp.files[0]);d.ondragover=e=>{e.preventDefault();d.classList.add("over")};d.ondragleave=()=>d.classList.remove("over");
   d.ondrop=e=>{e.preventDefault();d.classList.remove("over");const f=e.dataTransfer.files[0];f&&setVideo(f)}})();
@@ -1068,7 +1069,7 @@ let vRec=null,vCancel=false;
 const VTYPES=["video/mp4;codecs=avc1.640028,mp4a.40.2","video/mp4;codecs=avc1.4d0028,mp4a.40.2","video/mp4;codecs=avc1.42E028,mp4a.40.2","video/mp4;codecs=avc1,mp4a.40.2","video/mp4","video/webm;codecs=vp9,opus","video/webm;codecs=vp8,opus","video/webm"];
 const vBad=new Set();
 function vPickType(){return VTYPES.find(t=>!vBad.has(t)&&MediaRecorder.isTypeSupported(t))||VTYPES.find(t=>MediaRecorder.isTypeSupported(t))||""}
-async function exportVid(){const v=st.vid;if(!v)return;if(vBusy){vCancel=true;if(vRec&&vRec.state!=="inactive")vRec.stop();return}
+async function exportVidRT(){const v=st.vid;if(!v)return;if(vBusy){vCancel=true;if(vRec&&vRec.state!=="inactive")vRec.stop();return}
   if(typeof MediaRecorder==="undefined"||!cv.captureStream||!v.captureStream){vmsg("Este navegador no puede exportar video. Usá Chrome en la compu.");return}
   const type=vPickType(),mp4=!type||type.startsWith("video/mp4");let vs=null,cs=null;
   const ui=on=>{vBusy=on;$("vexp").textContent=on?"Cancelar":"Descargar video";syncDl();$("vprog").hidden=!on;["vplay","vback","vsound","vquit"].forEach(id=>$(id).disabled=on)};
@@ -1100,6 +1101,52 @@ async function exportVid(){const v=st.vid;if(!v)return;if(vBusy){vCancel=true;if
     else vmsg(`Video descargado (${mb} MB).`+(ext==="mp4"?"":" Salió en WebM: Instagram lo puede rechazar. Actualizá Chrome para exportar en MP4."))}
   catch(e){vBusy=false;ui(false);v.loop=true;vmsg("No se pudo exportar el video ("+(e&&e.message||"error")+").")}
   finally{if(cs)cs.getTracks().forEach(t=>t.stop());if(vs)vs.getTracks().forEach(t=>t.stop())}}
+
+// Exportación cuadro a cuadro (WebCodecs + Mediabunny): lee el video original, dibuja cada cuadro con la marca
+// y lo codifica a MP4 H.264 + AAC a 30 cuadros fijos, con los datos al principio (faststart).
+// No graba en tiempo real, así que no se tilda al arrancar ni depende de que la pestaña esté a la vista.
+let MB=null,vConv=null;const mbLoad=()=>MB||(MB=import("mediabunny").catch(e=>{MB=null;throw e}));
+async function vSave(blob,ext){const name=`r10-${slug()}-reel.${ext}`,mb=(blob.size/1048576).toFixed(1);
+  vmsg(`Video listo (${mb} MB). Guardando…`);$("toast").textContent=`Video listo (${mb} MB).`;
+  let ok=false;if(downloads){try{await downloads.save({filename:name,data:blob});ok=true}catch(e){if(e&&e.code==="declined"){vmsg("Descarga cancelada.");return}}}
+  if(!ok){const a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download=name;a.textContent="Tocá acá para bajarlo";document.body.appendChild(a);a.click();
+    $("vmsg").textContent=`Video listo (${mb} MB). Si no se bajó solo: `;$("vmsg").appendChild(a)}
+  else vmsg(`Video descargado (${mb} MB).`)}
+async function exportVidWC(){const v=st.vid,f=st.vfile;
+  if(!v||!f||typeof VideoEncoder==="undefined"||typeof VideoDecoder==="undefined")return false;
+  let M;try{M=await mbLoad()}catch(e){return false}
+  const W=cv.width,H=cv.height;
+  if(!(await M.canEncodeVideo("avc",{width:W,height:H})))return false;
+  const input=new M.Input({source:new M.BlobSource(f),formats:M.ALL_FORMATS});
+  const vt=await input.getPrimaryVideoTrack();if(!vt||!(await vt.canDecode()))return false;
+  const at=await input.getPrimaryAudioTrack();
+  if(at&&!(await M.canEncodeAudio("aac"))){try{if(!exportVidWC.aac){(await import("/vendor/mediabunny-aac-encoder.min.mjs")).registerAacEncoder();exportVidWC.aac=1}}catch(e){return false}}
+  const src=document.createElement("canvas"),sx=src.getContext("2d"),out=document.createElement("canvas");out.width=W;out.height=H;const ox=out.getContext("2d");
+  // El video se escribe directo al disco del navegador (OPFS), no en la memoria RAM. Si no se puede, queda en memoria.
+  let fh=null,target;try{const root=await navigator.storage.getDirectory();
+    for await(const k of root.keys())if(/^r10-reel-/.test(k))try{await root.removeEntry(k)}catch(_){}
+    fh=await root.getFileHandle(`r10-reel-${Date.now()}.mp4`,{create:true});target=new M.StreamTarget(await fh.createWritable(),{chunked:true,chunkSize:8<<20})}
+  catch(e){fh=null;target=new M.BufferTarget()}
+  const output=new M.Output({format:new M.Mp4OutputFormat({fastStart:fh?"reserve":"in-memory"}),target});
+  const ui=on=>{vBusy=on;$("vexp").textContent=on?"Cancelar":"Descargar video";syncDl();$("vprog").hidden=!on;["vplay","vback","vsound","vquit"].forEach(id=>$(id).disabled=on)};
+  const wasPlaying=!v.paused;v.pause();vCancel=false;ui(true);$("vprog").value=0;vmsg("Preparando el video…");
+  try{
+    vConv=await M.Conversion.init({input,output,showWarnings:false,
+      video:{codec:"avc",frameRate:30,keyFrameInterval:1,quality:M.QUALITY_HIGH,forceTranscode:true,allowTransformationMetadata:false,processedWidth:W,processedHeight:H,
+        process:s=>{const dw=s.displayWidth,dh=s.displayHeight;if(src.width!==dw||src.height!==dh){src.width=dw;src.height=dh}
+          s.draw(sx,0,0,dw,dh);st.vframe=src;ox.setTransform(1,0,0,1,0,0);render(ox,W,H,st.tpl,false);return out}},
+      audio:at?{codec:"aac",quality:M.QUALITY_HIGH,forceTranscode:true}:{discard:true}});
+    if(!vConv.isValid)throw new Error("formato no soportado");
+    vConv.onProgress=p=>{$("vprog").value=p;const m=`Armando el video… ${Math.round(p*100)}%`;vmsg(m);$("toast").textContent=m};
+    await vConv.execute();
+  }catch(e){st.vframe=null;ui(false);if(wasPlaying)v.play();syncVid();
+    if(vCancel||(e&&e.name==="ConversionCanceledError")){vmsg("Exportación cancelada.");return true}
+    console.warn("Exportación cuadro a cuadro falló, uso la grabación en vivo",e);return false}
+  finally{st.vframe=null;vConv=null}
+  ui(false);draw();if(wasPlaying)v.play();syncVid();
+  await vSave(fh?await fh.getFile():new Blob([target.buffer],{type:"video/mp4"}),"mp4");return true}
+async function exportVid(){if(vBusy){vCancel=true;if(vConv){vConv.cancel();return}if(vRec&&vRec.state!=="inactive")vRec.stop();return}
+  if(await exportVidWC())return;return exportVidRT()}
 $("vexp").onclick=exportVid;
 st.pv={pos:"abajo",bg:"azul"};try{Object.assign(st.pv,JSON.parse(localStorage.getItem("r10-pv")||"{}"))}catch(e){}
 document.querySelectorAll("#pvOpts .seg").forEach(g=>{const k=g.dataset.k,mark=()=>g.querySelectorAll("button").forEach(b=>b.setAttribute("aria-pressed",b.dataset.v===st.pv[k]));mark();

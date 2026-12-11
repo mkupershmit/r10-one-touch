@@ -356,6 +356,77 @@ body.simple .chips .chip{padding:8px 12px}
   input[type=checkbox]{width:20px;height:20px;flex:none}
   .rfilt button,.cslides button{min-height:36px}
 }
+/* ===== Pulido 2026.12.11: superficies, estados y micro-animaciones ===== */
+::selection{background:var(--cyan);color:var(--navy)}
+body{background:radial-gradient(1200px 600px at 85% -10%,rgba(4,188,252,.16),transparent 60%),radial-gradient(900px 500px at -10% 110%,rgba(255,0,104,.10),transparent 60%),var(--bg);background-attachment:fixed;-webkit-tap-highlight-color:transparent}
+.panel,.stage,.kit,.radar{border-radius:14px}
+.panel{background:linear-gradient(180deg,rgba(244,244,244,.065),rgba(244,244,244,.03));box-shadow:0 1px 0 rgba(255,255,255,.04) inset,0 18px 40px -24px rgba(0,0,0,.45)}
+.stage{background:linear-gradient(180deg,rgba(244,244,244,.07),rgba(244,244,244,.025));box-shadow:0 18px 40px -24px rgba(0,0,0,.5)}
+#form>fieldset+fieldset{border-top:1px solid var(--line);padding-top:22px}
+legend{font-size:12.5px;letter-spacing:.12em}
+legend b{width:24px;height:24px;box-shadow:0 4px 12px -4px rgba(255,0,104,.7)}
+input[type=text],textarea,select{transition:border-color .18s,box-shadow .18s,background .18s;border-radius:8px}
+input[type=text]:hover,textarea:hover{border-color:rgba(244,244,244,.32)}
+input[type=text]:focus,textarea:focus{outline:0;border-color:var(--cyan);background:rgba(244,244,244,.09);box-shadow:0 0 0 3px rgba(4,188,252,.22)}
+input::placeholder,textarea::placeholder{color:rgba(244,244,244,.42)}
+.btn,.seg button,.chip,.tpl,.opt,.sugs button,.rn,.btypes button,.rfilt button,.cslides button,.thumbs button,.espBtn,.menuBtn,.foot-links a,.drop{transition:background-color .18s,border-color .18s,color .18s,box-shadow .2s,transform .14s cubic-bezier(.2,.8,.2,1),opacity .18s,filter .18s}
+.btn{border-radius:8px}
+.btn.primary{background:linear-gradient(180deg,#ff2a80,var(--pink));box-shadow:0 8px 20px -10px rgba(255,0,104,.85),0 1px 0 rgba(255,255,255,.18) inset}
+.btn.primary:not(:disabled):hover{filter:brightness(1.08);transform:translateY(-1px);box-shadow:0 12px 26px -10px rgba(255,0,104,.95),0 1px 0 rgba(255,255,255,.2) inset}
+.btn.ghost:not(:disabled):hover{border-color:rgba(244,244,244,.4);background:rgba(244,244,244,.06)}
+.btn:not(:disabled):active,.chip:active,.seg button:active,.sugs button:active,.btypes button:active,.espBtn:active,.menuBtn:active{transform:scale(.97)}
+.btn.big{border-radius:12px;letter-spacing:.08em}
+.btn.big svg{transition:transform .25s cubic-bezier(.2,.8,.2,1)}
+.btn.big:not(:disabled):hover svg{transform:translateY(2px)}
+.seg{border-radius:10px}
+.seg button:not([aria-pressed=true]):hover{background:rgba(244,244,244,.1)}
+.tpl canvas,.opt canvas{transition:transform .22s cubic-bezier(.2,.8,.2,1),box-shadow .22s,outline-color .18s;outline:3px solid transparent;outline-offset:2px}
+.tpl:hover canvas,.opt:hover canvas{transform:translateY(-3px);box-shadow:0 12px 22px -12px rgba(0,0,0,.6)}
+.tpl[aria-pressed=true] canvas,.opt[aria-pressed=true] canvas{outline-color:var(--pink)}
+.chip:hover{filter:brightness(1.08)}
+.drop{border-radius:12px}
+.drop:hover,.drop:focus-visible{border-color:var(--cyan);background:rgba(4,188,252,.07)}
+.drop.over{transform:scale(1.01);background:rgba(4,188,252,.1)}
+.thumbs button:hover{transform:translateY(-2px)}
+.menuPop{border-radius:12px;transform-origin:top right;animation:popIn .18s cubic-bezier(.2,.8,.2,1)}
+.radar-list{scrollbar-width:thin;scrollbar-color:rgba(244,244,244,.25) transparent}
+.toast.pop{animation:toastIn .35s cubic-bezier(.2,.8,.2,1)}
+#cv{transition:max-height .3s cubic-bezier(.2,.8,.2,1),box-shadow .3s;box-shadow:0 18px 40px -14px rgba(0,0,0,.55)}
+#cv.swap{animation:pvSwap .32s cubic-bezier(.2,.8,.2,1)}
+/* Ventanas emergentes */
+.sheet{background:rgba(14,30,56,.72);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);animation:fadeIn .2s ease-out}
+.sheet>.sheetBox{animation:sheetUp .34s cubic-bezier(.2,.8,.2,1)}
+.novBox{border-radius:18px;padding:24px;gap:16px;box-shadow:0 30px 60px -20px rgba(0,0,0,.6);background:linear-gradient(180deg,#2a5089,var(--solid))}
+.novBadge{align-self:flex-start;background:var(--cyan);color:var(--navy);font:900 10.5px var(--display);letter-spacing:.12em;text-transform:uppercase;padding:5px 10px;border-radius:999px}
+.novBox ul{list-style:none;padding:0;gap:10px}
+.novBox ul li{position:relative;padding-left:26px}
+.novBox ul li::before{content:"";position:absolute;left:0;top:3px;width:16px;height:16px;border-radius:50%;background:var(--pink) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M4.5 8.2l2.3 2.3 4.7-4.9' fill='none' stroke='%23fff' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center/12px no-repeat}
+.novBox .btn{align-self:stretch}
+@media (prefers-reduced-motion:no-preference){.novBox ul li{animation:apUp .4s cubic-bezier(.2,.8,.2,1) both}.novBox ul li:nth-child(2){animation-delay:.06s}.novBox ul li:nth-child(3){animation-delay:.12s}.novBox ul li:nth-child(4){animation-delay:.18s}.novBox ul li:nth-child(n+5){animation-delay:.24s}}
+/* Opciones que aparecen según el modelo: entran suave */
+@media (prefers-reduced-motion:no-preference){[data-show]{animation:fieldIn .28s cubic-bezier(.2,.8,.2,1)}}
+/* Pantalla de inicio (una vez por sesión) */
+.splash{position:fixed;inset:0;z-index:100;display:grid;place-items:center;background:radial-gradient(600px 400px at 50% 45%,#24508f,var(--navy) 70%);transition:opacity .45s ease,visibility .45s;cursor:pointer}
+.splash .hlogo svg{height:clamp(34px,7vw,56px);margin:0}
+.splash-in{display:flex;flex-direction:column;align-items:center;gap:18px}
+.splash-bar{width:120px;height:3px;border-radius:3px;background:rgba(244,244,244,.15);overflow:hidden}
+.splash-bar i{display:block;height:100%;width:100%;transform-origin:left;background:linear-gradient(90deg,var(--cyan),var(--pink));animation:splBar 1.4s cubic-bezier(.65,0,.35,1) both}
+.splash.out{opacity:0;visibility:hidden}
+.splash.out .splash-in{transform:scale(1.06);transition:transform .45s ease}
+@media (max-width:900px){
+  .panel{border-radius:16px}
+  .mbar{background:rgba(28,60,108,.82);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);box-shadow:0 -10px 30px -12px rgba(0,0,0,.5)}
+  .sheet{align-items:flex-end}
+  .sheet>.novBox{border-radius:20px 20px 16px 16px}
+}
+@keyframes popIn{from{opacity:0;transform:scale(.94) translateY(-4px)}to{opacity:1;transform:none}}
+@keyframes toastIn{from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:none}}
+@keyframes pvSwap{from{opacity:.35;transform:scale(.985)}to{opacity:1;transform:none}}
+@keyframes fadeIn{from{opacity:0}to{opacity:1}}
+@keyframes sheetUp{from{opacity:0;transform:translateY(24px) scale(.98)}to{opacity:1;transform:none}}
+@keyframes fieldIn{from{opacity:0;transform:translateY(-4px)}to{opacity:1;transform:none}}
+@keyframes splBar{from{transform:scaleX(0)}to{transform:scaleX(1)}}
+@media (prefers-reduced-motion:reduce){.splash,.menuPop,.sheet,.sheet>.sheetBox,#cv.swap,.toast.pop{animation:none!important}}
 </style>
 
 <div class="ticker" id="ticker" hidden aria-label="Últimas noticias de los portales">
@@ -553,6 +624,7 @@ body.simple .chips .chip{padding:8px 12px}
 </div>
 <div class="sheet" id="novSheet" hidden role="dialog" aria-modal="true" aria-labelledby="novT">
   <div class="sheetBox novBox">
+    <span class="novBadge">Versión nueva</span>
     <h2 id="novT">Novedades de One Touch <small id="novV"></small></h2>
     <ul id="novList"></ul>
     <button class="btn primary small" type="button" id="novOk">Entendido</button>
@@ -1653,12 +1725,12 @@ const isField=e=>e&&e.matches&&e.matches('input[type=text],input[type=search],in
 document.addEventListener("focusin",e=>{if(!mq.matches||!isField(e.target))return;document.body.classList.add("typing");setTimeout(()=>{set();e.target.scrollIntoView({block:"nearest"})},250)});
 document.addEventListener("focusout",e=>{if(isField(e.target))setTimeout(()=>{if(!isField(document.activeElement))document.body.classList.remove("typing")},100)});})();
 // Versión y novedades: el número y los cambios se editan acá en cada actualización. Cada persona ve el aviso una sola vez por versión.
-const APP_VERSION="2026.12.09";
+const APP_VERSION="2026.12.11";
 const NOVEDADES=[
-  "En el celular, al escribir el titular la vista previa se achica y el campo queda a la vista.",
-  "El iPhone ya no agranda la pantalla al tocar un campo de texto.",
-  "Botones y secciones más fáciles de tocar con el dedo.",
-  "Nuevo en el menú: Instalar app, para tener One Touch en la pantalla de inicio."
+  "Nueva pantalla de inicio con el logo animado (se saltea con un toque).",
+  "Diseño más limpio: paneles, botones y campos con mejor contraste y respuesta al tocar.",
+  "La vista previa hace una transición suave al cambiar de modelo o de formato.",
+  "En el celular, la barra de descarga y los avisos quedan más prolijos y fáciles de usar."
 ];
 (()=>{const $=id=>document.getElementById(id);
 const standalone=matchMedia("(display-mode: standalone)").matches||navigator.standalone===true;
@@ -1679,6 +1751,19 @@ for(const id of["novSheet","iosSheet"])$(id).addEventListener("click",e=>{if(e.t
 addEventListener("keydown",e=>{if(e.key==="Escape"){if(!$("novSheet").hidden)$("novOk").click();if(!$("iosSheet").hidden)$("iosOk").click()}});
 // Busca versión nueva al volver a la app (la página siempre trae la última al abrir).
 if("serviceWorker"in navigator)document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="visible")navigator.serviceWorker.getRegistration().then(r=>r&&r.update()).catch(()=>{})});
+})();
+// Pantalla de inicio (una vez por sesión), transición de la vista previa y aviso animado.
+(()=>{const rm=matchMedia("(prefers-reduced-motion:reduce)").matches;let first=true;try{first=!sessionStorage.getItem("r10-splash");sessionStorage.setItem("r10-splash","1")}catch(e){}
+const lg=document.querySelector("header .hlogo");
+if(first&&!rm&&lg){const sp=document.createElement("div");sp.className="splash";sp.setAttribute("aria-hidden","true");
+  sp.innerHTML='<div class="splash-in"></div>';const box=sp.firstChild;box.appendChild(lg.cloneNode(true));box.insertAdjacentHTML("beforeend",'<div class="splash-bar"><i></i></div>');
+  document.body.appendChild(sp);const nov=document.getElementById("novSheet"),nh=nov.hidden;nov.hidden=true;
+  const go=()=>{if(sp.classList.contains("out"))return;sp.classList.add("out");nov.hidden=nh;if(!nh)setTimeout(()=>document.getElementById("novOk").focus(),50);
+    document.documentElement.classList.remove("intro");void document.body.offsetWidth;document.documentElement.classList.add("intro");setTimeout(()=>document.documentElement.classList.remove("intro"),2500);setTimeout(()=>sp.remove(),600)};
+  sp.addEventListener("click",go);setTimeout(go,1700)}
+const cv=document.getElementById("cv");if(cv&&!rm){const swap=()=>{cv.classList.remove("swap");void cv.offsetWidth;cv.classList.add("swap")};
+  document.addEventListener("click",e=>{if(e.target.closest("#tpls .tpl,.fmtseg button,#cslides button,#dijoVar button,#firma button"))requestAnimationFrame(swap)})}
+const t=document.getElementById("toast");if(t&&window.MutationObserver&&!rm)new MutationObserver(()=>{if(!t.textContent)return;t.classList.remove("pop");void t.offsetWidth;t.classList.add("pop")}).observe(t,{childList:true,characterData:true,subtree:true});
 })();
 </script>
 </body></html>
